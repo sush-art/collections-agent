@@ -10,7 +10,22 @@ st.caption("Dummy data only. Try: I am from Ravi Traders, invoice INV101")
 INVOICES = st.session_state.setdefault("invoices", {
     "INV101": {"customer": "Ravi Traders", "amount": 25000,
                "currency": "INR", "due": "2026-12-10", "status": "open"}})
-
+with st.sidebar.form("add_invoice", clear_on_submit=True):
+    st.write("Add a test invoice")
+    new_id = st.text_input("Invoice ID (e.g. INV500)").strip().upper()
+    new_name = st.text_input("Customer name").strip()
+    new_amount = st.number_input("Amount (INR)", min_value=1, value=1000)
+    new_due = st.date_input("Due date")
+    if st.form_submit_button("Add"):
+        if not new_id or not new_name:
+            st.error("Enter both invoice ID and name")
+        elif new_id in INVOICES:
+            st.error("This invoice ID already exists")
+        else:
+            INVOICES[new_id] = {"customer": new_name, "amount": new_amount,
+                                "currency": "INR", "due": str(new_due), "status": "open"}
+            st.success(f"Added {new_id} for {new_name}")
+            
 def get_invoice(invoice_id: str, customer_name: str) -> dict:
     """Look up an invoice. Needs the invoice ID and the caller's company name."""
     invoice = INVOICES.get(invoice_id.upper())
